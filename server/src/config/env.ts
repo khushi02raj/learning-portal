@@ -1,4 +1,4 @@
-const dotenv = require("dotenv");
+import dotenv from "dotenv";
 
 dotenv.config();
 
@@ -13,4 +13,4 @@ const env = {
     .map((origin) => origin.trim()),
 };
 
-module.exports = env;
+export default env;

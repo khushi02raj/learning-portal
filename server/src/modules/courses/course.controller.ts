@@ -1,6 +1,7 @@
-const { z } = require("zod");
-const Course = require("./course.model");
-const { emitEvent } = require("../../shared/events/realtime");
+import { z } from "zod";
+import Course from "./course.model.js";
+import { emitEvent } from "../../shared/events/realtime.js";
+import type { RequestHandler } from "express";
 
 const courseInputSchema = z.object({
   title: z.string().min(2),
@@ -10,7 +11,7 @@ const courseInputSchema = z.object({
   category: z.string().optional(),
 });
 
-const listCourses = async (_req, res, next) => {
+const listCourses: RequestHandler = async (_req, res, next) => {
   try {
     const courses = await Course.find().sort({ createdAt: -1 });
     res.status(200).json({ success: true, data: courses });
@@ -19,12 +20,18 @@ const listCourses = async (_req, res, next) => {
   }
 };
 
-const createCourse = async (req, res, next) => {
+const createCourse: RequestHandler = async (req, res, next) => {
   try {
     const payload = courseInputSchema.parse(req.body);
-    const course = await Course.create({ ...payload, updatedBy: req.auth.sub });
+    const course = await Course.create({
+      ...payload,
+      updatedBy: req.auth!.sub,
+    });
 
-    emitEvent("course.created", { id: course._id.toString(), title: course.title });
+    emitEvent("course.created", {
+      id: course._id.toString(),
+      title: course.title,
+    });
 
     res.status(201).json({ success: true, data: course });
   } catch (error) {
@@ -32,20 +39,25 @@ const createCourse = async (req, res, next) => {
   }
 };
 
-const updateCourse = async (req, res, next) => {
+const updateCourse: RequestHandler = async (req, res, next) => {
   try {
     const payload = courseInputSchema.partial().parse(req.body);
     const course = await Course.findByIdAndUpdate(
       req.params.courseId,
-      { ...payload, updatedBy: req.auth.sub },
-      { new: true }
+      { ...payload, updatedBy: req.auth!.sub },
+      { new: true },
     );
 
     if (!course) {
-      return res.status(404).json({ success: false, message: "Course not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Course not found" });
     }
 
-    emitEvent("course.updated", { id: course._id.toString(), title: course.title });
+    emitEvent("course.updated", {
+      id: course._id.toString(),
+      title: course.title,
+    });
 
     return res.status(200).json({ success: true, data: course });
   } catch (error) {
@@ -53,12 +65,14 @@ const updateCourse = async (req, res, next) => {
   }
 };
 
-const deleteCourse = async (req, res, next) => {
+const deleteCourse: RequestHandler = async (req, res, next) => {
   try {
     const course = await Course.findByIdAndDelete(req.params.courseId);
 
     if (!course) {
-      return res.status(404).json({ success: false, message: "Course not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Course not found" });
     }
 
     emitEvent("course.deleted", { id: course._id.toString() });
@@ -69,4 +83,4 @@ const deleteCourse = async (req, res, next) => {
   }
 };
 
-module.exports = { listCourses, createCourse, updateCourse, deleteCourse };
+export { listCourses, createCourse, updateCourse, deleteCourse };

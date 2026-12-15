@@ -1,6 +1,6 @@
-const express = require("express");
-const { requireAuth, requireRoles } = require("../../shared/middlewares/auth");
-const { listCourses, createCourse, updateCourse, deleteCourse } = require("./course.controller");
+import express from "express";
+import { requireAuth, requireRoles } from "../../shared/middlewares/auth.js";
+import { listCourses, createCourse, updateCourse, deleteCourse } from "./course.controller.js";
 
 const router = express.Router();
 
@@ -9,4 +9,4 @@ router.post("/", requireAuth, requireRoles("manager", "super_admin"), createCour
 router.patch("/:courseId", requireAuth, requireRoles("manager", "super_admin"), updateCourse);
 router.delete("/:courseId", requireAuth, requireRoles("super_admin"), deleteCourse);
 
-module.exports = router;
+export default router;

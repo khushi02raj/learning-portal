@@ -1,8 +1,12 @@
-const { Server } = require("socket.io");
+import { Server } from "socket.io";
+import type { Server as HttpServer } from "node:http";
 
-let io;
+let io: Server | undefined;
 
-const initializeRealtime = (httpServer, allowedOrigins) => {
+const initializeRealtime = (
+  httpServer: HttpServer,
+  allowedOrigins: string[],
+) => {
   io = new Server(httpServer, {
     cors: {
       origin: allowedOrigins,
@@ -19,9 +23,9 @@ const initializeRealtime = (httpServer, allowedOrigins) => {
   return io;
 };
 
-const emitEvent = (eventName, payload) => {
+const emitEvent = (eventName: string, payload: unknown) => {
   if (!io) return;
   io.emit(eventName, payload);
 };
 
-module.exports = { initializeRealtime, emitEvent };
+export { initializeRealtime, emitEvent };

@@ -1,13 +1,13 @@
-const express = require("express");
-const cors = require("cors");
-const helmet = require("helmet");
-const morgan = require("morgan");
-const cookieParser = require("cookie-parser");
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import morgan from "morgan";
+import cookieParser from "cookie-parser";
 
-const env = require("./config/env");
-const authRoutes = require("./modules/auth/auth.routes");
-const courseRoutes = require("./modules/courses/course.routes");
-const { notFoundHandler, errorHandler } = require("./shared/middlewares/errorHandler");
+import env from "./config/env.js";
+import authRoutes from "./modules/auth/auth.routes.js";
+import courseRoutes from "./modules/courses/course.routes.js";
+import { notFoundHandler, errorHandler } from "./shared/middlewares/errorHandler.js";
 
 const app = express();
 
@@ -32,4 +32,4 @@ app.use("/api/v1/courses", courseRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
 
-module.exports = app;
+export default app;

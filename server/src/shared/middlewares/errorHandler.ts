@@ -1,10 +1,11 @@
-const ApiError = require("../utils/ApiError");
+import ApiError from "../utils/ApiError.js";
+import type { ErrorRequestHandler, RequestHandler } from "express";
 
-const notFoundHandler = (req, res, next) => {
+const notFoundHandler: RequestHandler = (req, res, next) => {
   next(new ApiError(404, `Route not found: ${req.originalUrl}`));
 };
 
-const errorHandler = (err, req, res, _next) => {
+const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   const statusCode = err.statusCode || 500;
   const message = err.message || "Internal server error";
 
@@ -15,4 +16,4 @@ const errorHandler = (err, req, res, _next) => {
   });
 };
 
-module.exports = { notFoundHandler, errorHandler };
+export { notFoundHandler, errorHandler };

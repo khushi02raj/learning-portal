@@ -30,6 +30,20 @@ npm run dev:server
 npm run dev:client
 ```
 
+## Backend TypeScript
+
+The backend uses TypeScript for its application modules. The refresh-token model
+is still JavaScript and is copied to the build without type-checking.
+
+```bash
+npm run dev:server
+npm --prefix server run typecheck
+npm --prefix server run build
+npm --prefix server start
+```
+
+Build before running `start`; it runs the compiled server from `server/dist`.
+
 ## Current API Endpoints
 
 - `GET /health`

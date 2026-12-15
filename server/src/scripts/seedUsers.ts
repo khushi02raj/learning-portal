@@ -1,9 +1,10 @@
-const bcrypt = require("bcryptjs");
-const env = require("../config/env");
-const { connectDb } = require("../config/db");
-const User = require("../modules/users/user.model");
+import bcrypt from "bcryptjs";
+import env from "../config/env.js";
+import { connectDb } from "../config/db.js";
+import User from "../modules/users/user.model.js";
+import type { SeedUser } from "../modules/users/user.types.js";
 
-const seedUser = async ({ name, email, password, role }) => {
+const seedUser = async ({ name, email, password, role }: SeedUser) => {
   const existing = await User.findOne({ email });
   if (existing) {
     console.log(`Skipping ${role} (${email}) - already exists.`);

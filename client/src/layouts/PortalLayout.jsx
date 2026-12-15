@@ -6,15 +6,25 @@ import { getUserDetails } from "../store/auth/selector";
 import { authActions } from "../store/auth/slice";
 
 function PortalLayout() {
-const user = useSelector(getUserDetails);
-const dispatch = useDispatch();
-const navigate = useNavigate();
+  const user = useSelector(getUserDetails);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
-  const onLogout = () => {
-    dispatch(authActions.logout());
-    navigate("/login");
+  const onLogout = async () => {
+    try {
+      const response = await fetch("/api/v1/auth/logout", {
+        method: "POST",
+        credentials: "same-origin",
+      });
+
+      if (!response.ok) throw new Error("Logout failed");
+
+      dispatch(authActions.logout());
+      navigate("/login");
+    } catch {
+      alert("Could not log out. Please try again.");
+    }
   };
-
   return (
     <div className="portal-shell">
       <Sidebar />
