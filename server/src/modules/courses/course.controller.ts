@@ -11,9 +11,14 @@ const courseInputSchema = z.object({
   category: z.string().optional(),
 });
 
-const listCourses: RequestHandler = async (_req, res, next) => {
+const listCourses: RequestHandler = async (req, res, next) => {
   try {
-    const courses = await Course.find().sort({ createdAt: -1 });
+    const role = req.auth!.role;
+    const filter =
+      role === "manager" || role === "super_admin" ? {} : { published: true };
+    const courses = await Course.find(filter).sort({
+      createdAt: -1,
+    });
     res.status(200).json({ success: true, data: courses });
   } catch (error) {
     next(error);
