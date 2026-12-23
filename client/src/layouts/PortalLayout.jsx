@@ -4,22 +4,21 @@ import Topbar from "../components/navigation/Topbar";
 import { useSelector, useDispatch } from "react-redux";
 import { getUserDetails } from "../store/auth/selector";
 import { authActions } from "../store/auth/slice";
+import { api } from "../store/baseApi";
+import { useLogout } from "../store/services/authApi";
 
 function PortalLayout() {
   const user = useSelector(getUserDetails);
   const dispatch = useDispatch();
+  const [logoutRequest] = useLogout();
   const navigate = useNavigate();
 
   const onLogout = async () => {
     try {
-      const response = await fetch("/api/v1/auth/logout", {
-        method: "POST",
-        credentials: "same-origin",
-      });
-
-      if (!response.ok) throw new Error("Logout failed");
+      await logoutRequest().unwrap();
 
       dispatch(authActions.logout());
+      dispatch(api.util.resetApiState());
       navigate("/login");
     } catch {
       alert("Could not log out. Please try again.");

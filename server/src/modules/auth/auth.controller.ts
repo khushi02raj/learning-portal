@@ -2,6 +2,7 @@ import {
   registerStudent,
   loginByPortal,
   REFRESH_TOKEN_TTL_MS,
+  getCurrentUserById,
 } from "./auth.service.js";
 import { refreshSession, logoutSession } from "./auth.service.js";
 import env from "../../config/env.js";
@@ -79,4 +80,24 @@ const logoutHandler: RequestHandler = async (req, res, next) => {
     next(error);
   }
 };
-export { registerStudentHandler, loginHandler, refreshHandler, logoutHandler };
+
+const meHandler: RequestHandler = async (req, res, next) => {
+  try {
+    if (!req.auth?.sub) {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+
+    const user = await getCurrentUserById(req.auth.sub);
+    return res.status(200).json({ success: true, user });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export {
+  registerStudentHandler,
+  loginHandler,
+  refreshHandler,
+  logoutHandler,
+  meHandler,
+};

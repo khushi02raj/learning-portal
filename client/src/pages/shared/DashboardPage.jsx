@@ -1,23 +1,40 @@
 import MetricCard from "../../components/ui/MetricCard";
 import SectionCard from "../../components/ui/SectionCard";
+import { useGetCoursesQuery } from "../../store/services/coursesApi";
 
 function DashboardPage() {
+  const { data: courses = [], isLoading, error } = useGetCoursesQuery();
+
   return (
     <>
       <h1>Unified Dashboard</h1>
-      <p className="muted">This is a neutral sample page so you can implement auth and RBAC yourself.</p>
+      <p className="muted">
+        {isLoading
+          ? "Loading courses..."
+          : error
+            ? "Could not load courses."
+            : `Loaded ${courses.length} courses.`}
+      </p>
 
       <div className="metrics-grid">
-        <MetricCard label="Courses" value="14" accent="#4ca881" />
+        <MetricCard
+          label="Courses"
+          value={isLoading ? "..." : courses.length}
+          accent="#4ca881"
+        />
         <MetricCard label="Quizzes" value="38" accent="#5f7cff" />
         <MetricCard label="Payments" value="$2,410" accent="#e2a72d" />
       </div>
 
       <SectionCard title="Recent Activity" action="View all">
         <ul className="clean-list">
-          <li>New lesson uploaded: API Authentication Basics</li>
-          <li>Quiz 03 published for enrolled students</li>
-          <li>Homework pack updated for Module 2</li>
+          {courses.length > 0 ? (
+            courses
+              .slice(0, 3)
+              .map((course) => <li key={course._id}>Course: {course.title}</li>)
+          ) : (
+            <li>No recent course activity.</li>
+          )}
         </ul>
       </SectionCard>
 

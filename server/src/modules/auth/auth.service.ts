@@ -166,10 +166,26 @@ const logoutSession = async (refreshToken: unknown) => {
     .digest("hex");
   await RefreshToken.deleteOne({ tokenHash });
 };
+
+const getCurrentUserById = async (userId: string) => {
+  const user = await User.findById(userId);
+
+  if (!user || !user.isActive) {
+    throw new ApiError(401, "Invalid or inactive account");
+  }
+
+  return {
+    id: user._id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  };
+};
 export {
   registerStudent,
   loginByPortal,
   REFRESH_TOKEN_TTL_MS,
   refreshSession,
   logoutSession,
+  getCurrentUserById,
 };

@@ -60,3 +60,8 @@ Build before running `start`; it runs the compiled server from `server/dist`.
 - Add Socket.IO subscriptions in frontend for live updates.
 - Add manager/super_admin user bootstrap flow.
 - Add backup and audit modules.
+
+## Architecture Documentation
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the complete authentication,
+Redux, TypeScript, API, refresh-token, and logout architecture.
