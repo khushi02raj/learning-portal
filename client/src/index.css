@@ -191,6 +191,47 @@ button:hover {
   margin-bottom: 0.45rem;
 }
 
+.course-form {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 560px;
+  margin-top: 0.9rem;
+}
+
+.course-form label {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.course-form input:not([type="checkbox"]),
+.course-form textarea {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #d8e6e3;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.course-form textarea {
+  resize: vertical;
+}
+
+.course-form .checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.course-form [role="alert"] {
+  margin: 0;
+  color: #a4262c;
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
 .simple-page {
   min-height: 100vh;
   display: grid;

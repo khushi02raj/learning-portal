@@ -5,11 +5,14 @@ import { getIsLoggedIn } from "../store/auth/selector";
 import LoginPage from "../pages/auth/LoginPage";
 import NotFoundPage from "../pages/shared/NotFoundPage";
 import DashboardPage from "../pages/shared/DashboardPage";
+import CreateCoursePage from "../pages/manager/CreateCoursePage";
 import ProtectedRoute from "./ProtectedRoute";
+import RoleRoute from "./RoleRoute";
+import { COURSE_EDITORS } from "../constants/roles";
 
 function PublicOnlyRoute({ children }) {
-const isAuthenticated = useSelector(getIsLoggedIn);  
-return isAuthenticated ? <Navigate to="/" replace /> : children;
+  const isAuthenticated = useSelector(getIsLoggedIn);
+  return isAuthenticated ? <Navigate to="/" replace /> : children;
 }
 
 function AppRoutes() {
@@ -34,6 +37,14 @@ function AppRoutes() {
           }
         >
           <Route index element={<DashboardPage />} />
+          <Route
+            path="courses/new"
+            element={
+              <RoleRoute allowedRoles={COURSE_EDITORS}>
+                <CreateCoursePage />
+              </RoleRoute>
+            }
+          />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

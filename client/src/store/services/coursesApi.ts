@@ -8,6 +8,7 @@ export type Course = {
   published?: boolean;
   category?: string;
 };
+type WithoutId<T> = Omit<T, "_id">;
 
 const coursesApi = api.injectEndpoints({
   endpoints: (builder) => ({
@@ -17,7 +18,17 @@ const coursesApi = api.injectEndpoints({
         response.data,
       providesTags: ["Courses"],
     }),
+    createCourse: builder.mutation<Course, WithoutId<Course>>({
+      query: (course) => ({
+        url: "/courses",
+        method: "POST",
+        data: course,
+      }),
+      transformResponse: (response: { success: boolean; data: Course }) =>
+        response.data,
+      invalidatesTags: ["Courses"],
+    }),
   }),
 });
 
-export const { useGetCoursesQuery } = coursesApi;
+export const { useGetCoursesQuery, useCreateCourseMutation } = coursesApi;
