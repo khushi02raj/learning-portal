@@ -4,9 +4,9 @@ import { emitEvent } from "../../shared/events/realtime.js";
 import type { RequestHandler } from "express";
 
 const courseInputSchema = z.object({
-  title: z.string().min(2),
+  title: z.string().min(2, "Title must be at least 2 characters"),
   description: z.string().optional(),
-  price: z.number().nonnegative().optional(),
+  price: z.number().nonnegative("Price cannot be negative").optional(),
   published: z.boolean().optional(),
   category: z.string().optional(),
 });
