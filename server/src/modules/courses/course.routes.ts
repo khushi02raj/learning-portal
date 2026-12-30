@@ -4,7 +4,7 @@ import {
   listCoursesHandler,
   createCourseHandler,
   updateCourseHandler,
-  deleteCourseHandler,
+  archiveCourseHandler,
 } from "./course.controller.js";
 
 const router = express.Router();
@@ -31,7 +31,7 @@ router.delete(
   "/:courseId",
   requireAuth,
   requireRoles("super_admin"),
-  deleteCourseHandler,
+  archiveCourseHandler,
 );
 
 export default router;

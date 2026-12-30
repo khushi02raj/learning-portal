@@ -1,7 +1,10 @@
-import Course from "./course.model.js";
-import { emitEvent } from "../../shared/events/realtime.js";
 import type { RequestHandler } from "express";
-import { listCourses, createCourse, updateCourse } from "./course.service.js";
+import {
+  listCourses,
+  createCourse,
+  updateCourse,
+  archiveCourse,
+} from "./course.service.js";
 
 const listCoursesHandler: RequestHandler = async (req, res, next) => {
   try {
@@ -35,19 +38,10 @@ const updateCourseHandler: RequestHandler = async (req, res, next) => {
   }
 };
 
-const deleteCourseHandler: RequestHandler = async (req, res, next) => {
+const archiveCourseHandler: RequestHandler = async (req, res, next) => {
   try {
-    const course = await Course.findByIdAndDelete(req.params.courseId);
-
-    if (!course) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Course not found" });
-    }
-
-    emitEvent("course.deleted", { id: course._id.toString() });
-
-    return res.status(200).json({ success: true, message: "Course deleted" });
+    await archiveCourse(String(req.params.courseId), { id: req.auth!.sub });
+    return res.status(200).json({ success: true, message: "Course archived" });
   } catch (error) {
     return next(error);
   }
@@ -57,5 +51,5 @@ export {
   listCoursesHandler,
   createCourseHandler,
   updateCourseHandler,
-  deleteCourseHandler,
+  archiveCourseHandler,
 };

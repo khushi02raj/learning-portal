@@ -86,4 +86,15 @@ const updateCourse = async (
   });
   return course;
 };
-export { listCourses, createCourse, updateCourse };
+
+const archiveCourse = async (courseId: string, user: { id: string }) => {
+  const course = await Course.findById(courseId);
+  if (!course) throw new ApiError(404, "Course not found");
+  course.set({ status: COURSE_STATUS.ARCHIVED, updatedBy: user.id });
+  await course.save();
+  emitEvent("course.archived", {
+    id: course._id.toString(),
+  });
+  return course;
+};
+export { listCourses, createCourse, updateCourse, archiveCourse };
