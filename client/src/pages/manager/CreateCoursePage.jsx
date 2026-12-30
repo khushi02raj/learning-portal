@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import SectionCard from "../../components/ui/SectionCard";
+import { COURSE_STATUS } from "../../constants/courses";
 import { useCreateCourseMutation } from "../../store/services/coursesApi";
+import { rupeesToPaise } from "../../utils/currency";
 
 function CreateCoursePage() {
   const navigate = useNavigate();
@@ -22,9 +24,8 @@ function CreateCoursePage() {
         title: title.trim(),
         description: description.trim() || undefined,
         category: category.trim() || undefined,
-        // Inputs return text, but the API only accepts a number.
-        price: price === "" ? undefined : Number(price),
-        published,
+        pricing: price === "" ? undefined : { amount: rupeesToPaise(price) },
+        status: published ? COURSE_STATUS.PUBLISHED : COURSE_STATUS.DRAFT,
       }).unwrap();
 
       navigate("/");
@@ -65,7 +66,7 @@ function CreateCoursePage() {
             />
           </label>
           <label>
-            Price
+            Price (₹)
             <input
               type="number"
               min="0"

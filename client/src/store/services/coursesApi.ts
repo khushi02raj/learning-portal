@@ -3,12 +3,21 @@ import { api } from "../baseApi";
 export type Course = {
   _id: string;
   title: string;
+  slug: string;
   description?: string;
-  price?: number;
-  published?: boolean;
   category?: string;
+  pricing: { amount: number; currency: "INR" };
+  status: "draft" | "published" | "archived";
+  createdBy: string;
 };
-type WithoutId<T> = Omit<T, "_id">;
+
+export type CourseInput = {
+  title: string;
+  description?: string;
+  category?: string;
+  pricing?: { amount: number };
+  status?: "draft" | "published";
+};
 
 const coursesApi = api.injectEndpoints({
   endpoints: (builder) => ({
@@ -18,7 +27,7 @@ const coursesApi = api.injectEndpoints({
         response.data,
       providesTags: ["Courses"],
     }),
-    createCourse: builder.mutation<Course, WithoutId<Course>>({
+    createCourse: builder.mutation<Course, CourseInput>({
       query: (course) => ({
         url: "/courses",
         method: "POST",

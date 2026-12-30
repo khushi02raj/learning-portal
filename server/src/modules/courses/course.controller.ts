@@ -1,11 +1,7 @@
 import Course from "./course.model.js";
 import { emitEvent } from "../../shared/events/realtime.js";
 import type { RequestHandler } from "express";
-import {
-  listCourses,
-  createCourse,
-  courseInputSchema,
-} from "./course.service.js";
+import { listCourses, createCourse, updateCourse } from "./course.service.js";
 
 const listCoursesHandler: RequestHandler = async (req, res, next) => {
   try {
@@ -28,22 +24,9 @@ const createCourseHandler: RequestHandler = async (req, res, next) => {
 
 const updateCourseHandler: RequestHandler = async (req, res, next) => {
   try {
-    const payload = courseInputSchema.partial().parse(req.body);
-    const course = await Course.findByIdAndUpdate(
-      req.params.courseId,
-      { ...payload, updatedBy: req.auth!.sub },
-      { new: true },
-    );
-
-    if (!course) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Course not found" });
-    }
-
-    emitEvent("course.updated", {
-      id: course._id.toString(),
-      title: course.title,
+    const course = await updateCourse(String(req.params.courseId), req.body, {
+      id: req.auth!.sub,
+      role: req.auth!.role,
     });
 
     return res.status(200).json({ success: true, data: course });
