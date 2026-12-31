@@ -1,40 +1,9 @@
-import { NavLink } from "react-router-dom";
-import { useSelector } from "react-redux";
-import { COURSE_EDITORS } from "../../constants/roles";
-import { getUserDetails } from "../../store/auth/selector";
-
-const links = [
-  { path: "/", label: "Dashboard" },
-  {
-    path: "/courses/new",
-    label: "Create course",
-    allowedRoles: COURSE_EDITORS,
-  },
-];
+import SidebarNav from "./SidebarNav";
 
 function Sidebar() {
-  const role = useSelector(getUserDetails)?.role;
-  const visibleLinks = links.filter(
-    ({ allowedRoles }) => !allowedRoles || allowedRoles.includes(role),
-  );
-
   return (
-    <aside className="sidebar">
-      <h2>MMP</h2>
-      <p className="sidebar-role">Learning UI Shell</p>
-      <nav>
-        {visibleLinks.map((link) => (
-          <NavLink
-            key={link.path}
-            to={link.path}
-            className={({ isActive }) =>
-              isActive ? "nav-link active" : "nav-link"
-            }
-          >
-            {link.label}
-          </NavLink>
-        ))}
-      </nav>
+    <aside className="sticky top-0 hidden h-svh w-60 shrink-0 border-r bg-card md:block">
+      <SidebarNav />
     </aside>
   );
 }

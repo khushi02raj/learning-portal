@@ -1,4 +1,5 @@
 import { Outlet, useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import Sidebar from "../components/navigation/Sidebar";
 import Topbar from "../components/navigation/Topbar";
 import { useSelector, useDispatch } from "react-redux";
@@ -21,17 +22,18 @@ function PortalLayout() {
       dispatch(api.util.resetApiState());
       navigate("/login");
     } catch {
-      alert("Could not log out. Please try again.");
+      toast.error("Could not log out. Please try again.");
     }
   };
+
   return (
-    <div className="portal-shell">
+    <div className="flex min-h-svh bg-muted/40">
       <Sidebar />
-      <div className="portal-main">
+      <div className="min-w-0 flex-1">
         <Topbar user={user} onLogout={onLogout} />
-        <div className="page-wrap">
+        <main className="mx-auto max-w-6xl p-4 md:p-8">
           <Outlet />
-        </div>
+        </main>
       </div>
     </div>
   );

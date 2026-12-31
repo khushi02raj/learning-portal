@@ -9,7 +9,14 @@ import { authApi } from "./store/services/authApi";
 const root = createRoot(document.getElementById("root"));
 
 async function restoreSession() {
-  root.render(<p>Checking session...</p>);
+  root.render(
+    <p
+      role="status"
+      className="flex min-h-svh items-center justify-center text-sm text-muted-foreground"
+    >
+      Loading...
+    </p>,
+  );
 
   const refreshRequest = store.dispatch(
     authApi.endpoints.refreshSession.initiate(),

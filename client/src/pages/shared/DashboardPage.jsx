@@ -1,55 +1,110 @@
-import MetricCard from "../../components/ui/MetricCard";
-import SectionCard from "../../components/ui/SectionCard";
-import { COURSE_STATUS } from "../../constants/courses";
-import { useGetCoursesQuery } from "../../store/services/coursesApi";
-import { formatPaise } from "../../utils/currency";
+import { useSelector } from "react-redux";
+import { Link } from "react-router-dom";
+import CourseStatusBadge from "@/components/courses/CourseStatusBadge";
+import PageHeader from "@/components/layout/PageHeader";
+import { Button } from "@/components/ui/button";
+import MetricCard from "@/components/ui/MetricCard";
+import SectionCard from "@/components/ui/SectionCard";
+import { Skeleton } from "@/components/ui/skeleton";
+import { COURSE_STATUS } from "@/constants/courses";
+import { COURSE_EDITORS } from "@/constants/roles";
+import { getUserDetails } from "@/store/auth/selector";
+import { useGetCoursesQuery } from "@/store/services/coursesApi";
+import { formatPaise } from "@/utils/currency";
 
 function DashboardPage() {
-  const { data: courses = [], isLoading, error } = useGetCoursesQuery();
+  const user = useSelector(getUserDetails);
+  const {
+    data: courses = [],
+    isLoading,
+    error,
+    refetch,
+  } = useGetCoursesQuery();
+  const canEditCourses = COURSE_EDITORS.includes(user?.role);
+  const publishedCount = courses.filter(
+    ({ status }) => status === COURSE_STATUS.PUBLISHED,
+  ).length;
 
   return (
     <>
-      <h1>Unified Dashboard</h1>
-      <p className="muted">
-        {isLoading
-          ? "Loading courses..."
-          : error
-            ? "Could not load courses."
-            : `Loaded ${courses.length} courses.`}
-      </p>
+      <PageHeader
+        title={`Welcome, ${user?.name}`}
+        description={
+          canEditCourses
+            ? "Here is an overview of your courses."
+            : "Here are the courses available to you."
+        }
+      />
 
-      <div className="metrics-grid">
-        <MetricCard
-          label="Courses"
-          value={isLoading ? "..." : courses.length}
-          accent="#4ca881"
-        />
-        <MetricCard label="Quizzes" value="38" accent="#5f7cff" />
-        <MetricCard label="Payments" value="$2,410" accent="#e2a72d" />
-      </div>
-
-      <SectionCard title="Recent Activity" action="View all">
-        <ul className="clean-list">
-          {courses.length > 0 ? (
-            courses.slice(0, 3).map((course) => (
-              <li key={course._id}>
-                {course.title} · {formatPaise(course.pricing.amount)}
-                {course.status === COURSE_STATUS.DRAFT && " · Draft"}
-              </li>
-            ))
-          ) : (
-            <li>No recent course activity.</li>
+      {error ? (
+        <SectionCard title="Could not load courses">
+          <Button variant="outline" onClick={refetch}>
+            Try again
+          </Button>
+        </SectionCard>
+      ) : (
+        <div className="space-y-6">
+          {canEditCourses && (
+            <div className="grid gap-4 sm:grid-cols-3">
+              <MetricCard
+                label="Total courses"
+                value={courses.length}
+                isLoading={isLoading}
+              />
+              <MetricCard
+                label="Published"
+                value={publishedCount}
+                isLoading={isLoading}
+              />
+              <MetricCard
+                label="Drafts"
+                value={courses.length - publishedCount}
+                isLoading={isLoading}
+              />
+            </div>
           )}
-        </ul>
-      </SectionCard>
 
-      <SectionCard title="Quick Actions" action="Open tools">
-        <ul className="clean-list">
-          <li>Create lesson</li>
-          <li>Attach study PDF</li>
-          <li>Review payment status</li>
-        </ul>
-      </SectionCard>
+          <SectionCard
+            title={canEditCourses ? "Recent courses" : "Courses"}
+            action={
+              canEditCourses && (
+                <Button variant="outline" size="sm" asChild>
+                  <Link to="/courses">View all</Link>
+                </Button>
+              )
+            }
+          >
+            {isLoading ? (
+              <Skeleton className="h-24 w-full" />
+            ) : courses.length === 0 ? (
+              <p className="py-6 text-center text-sm text-muted-foreground">
+                No courses yet.
+              </p>
+            ) : (
+              <ul className="divide-y">
+                {(canEditCourses ? courses.slice(0, 5) : courses).map(
+                  (course) => (
+                    <li
+                      key={course._id}
+                      className="flex items-center justify-between gap-4 py-3"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate font-medium">{course.title}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {formatPaise(course.pricing.amount)}
+                        </p>
+                      </div>
+                      {canEditCourses && (
+                        <CourseStatusBadge status={course.status} />
+                      )}
+                    </li>
+                  ),
+                )}
+              </ul>
+            )}
+          </SectionCard>
+        </div>
+      )}
     </>
   );
 }

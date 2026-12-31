@@ -1,6 +1,25 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
+import { GraduationCap } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { authActions } from "../../store/auth/slice";
 import { useLogin, useRegisterStudent } from "../../store/services/authApi";
 
@@ -39,67 +58,114 @@ function LoginPage() {
   };
 
   return (
-    <main className="login-page">
-      <div className="login-card">
-        <h1>MMP Unified Portal</h1>
-        <div className="login-actions">
-          <form onSubmit={handleSubmit}>
+    <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted/40 p-4">
+      <div className="flex items-center gap-2 font-semibold">
+        <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+          <GraduationCap className="size-5" aria-hidden="true" />
+        </span>
+        MMP Learning
+      </div>
+      <Card className="w-full max-w-sm">
+        <CardHeader>
+          <CardTitle>
+            <h1 className="text-xl">
+              {registering ? "Create your account" : "Welcome back"}
+            </h1>
+          </CardTitle>
+          <CardDescription>
+            {registering
+              ? "Register as a student to start learning."
+              : "Log in to continue."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <form className="space-y-4" onSubmit={handleSubmit}>
             {registering && (
-              <input
-                type="text"
-                placeholder="Name"
-                aria-label="Name"
-                minLength={2}
+              <div className="space-y-2">
+                <Label htmlFor="name">Name</Label>
+                <Input
+                  id="name"
+                  autoComplete="name"
+                  minLength={2}
+                  required
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                />
+              </div>
+            )}
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                autoComplete="email"
                 required
-                value={name}
-                onChange={(event) => setName(event.target.value)}
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
               />
-            )}
-            <input
-              type="email"
-              placeholder="Email"
-              aria-label="Email"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-            <input
-              type="password"
-              placeholder="Password"
-              aria-label="Password"
-              minLength={6}
-              required
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                autoComplete={registering ? "new-password" : "current-password"}
+                minLength={6}
+                required
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+              />
+            </div>
             {!registering && (
-              <select
-                aria-label="Portal"
-                value={portal}
-                onChange={(event) => setPortal(event.target.value)}
-              >
-                <option value="student">Student</option>
-                <option value="manager">Manager</option>
-                <option value="super_admin">Super admin</option>
-              </select>
+              <div className="space-y-2">
+                <Label htmlFor="portal">Log in as</Label>
+                <Select value={portal} onValueChange={setPortal}>
+                  <SelectTrigger id="portal" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="student">Student</SelectItem>
+                    <SelectItem value="manager">Manager</SelectItem>
+                    <SelectItem value="super_admin">Super admin</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             )}
-            {error && <p role="alert">{error}</p>}
-            <button type="submit" disabled={loading}>
-              {loading ? "Please wait..." : registering ? "Register" : "Login"}
-            </button>
-            <button
+            {error && (
+              <Alert variant="destructive">
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full"
+              disabled={loading}
+            >
+              {loading
+                ? "Please wait..."
+                : registering
+                  ? "Create account"
+                  : "Log in"}
+            </Button>
+          </form>
+          <p className="text-center text-sm text-muted-foreground">
+            {registering ? "Already have an account?" : "New student?"}{" "}
+            <Button
               type="button"
+              variant="link"
+              className="h-auto p-0"
               disabled={loading}
               onClick={() => {
                 setRegistering(!registering);
                 setError("");
               }}
             >
-              {registering ? "Back to login" : "Register as student"}
-            </button>
-          </form>
-        </div>
-      </div>
+              {registering ? "Log in" : "Create an account"}
+            </Button>
+          </p>
+        </CardContent>
+      </Card>
     </main>
   );
 }
