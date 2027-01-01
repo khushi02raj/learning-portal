@@ -1,4 +1,6 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import PageLoader from "../components/common/PageLoader";
 import PortalLayout from "../layouts/PortalLayout";
 import { useSelector } from "react-redux";
 import { getIsLoggedIn } from "../store/auth/selector";
@@ -11,6 +13,10 @@ import EditCoursePage from "../pages/manager/EditCoursePage";
 import ProtectedRoute from "./ProtectedRoute";
 import RoleRoute from "./RoleRoute";
 import { COURSE_EDITORS } from "../constants/roles";
+
+const ComponentPreviewPage = import.meta.env.DEV
+  ? lazy(() => import("../pages/dev/ComponentPreviewPage"))
+  : null;
 
 function PublicOnlyRoute({ children }) {
   const isAuthenticated = useSelector(getIsLoggedIn);
@@ -64,6 +70,17 @@ function AppRoutes() {
             }
           />
         </Route>
+
+        {ComponentPreviewPage && (
+          <Route
+            path="/ui-preview"
+            element={
+              <Suspense fallback={<PageLoader />}>
+                <ComponentPreviewPage />
+              </Suspense>
+            }
+          />
+        )}
 
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
