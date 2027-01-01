@@ -18,9 +18,9 @@ import OrderTable from "@/components/orders/OrderTable";
 import QuizForm from "@/components/quizzes/QuizForm";
 import QuizPlayer from "@/components/quizzes/QuizPlayer";
 import QuizResult from "@/components/quizzes/QuizResult";
-import CourseOutline from "@/components/sections/CourseOutline";
-import CurriculumEditor from "@/components/sections/CurriculumEditor";
-import SectionFormDialog from "@/components/sections/SectionFormDialog";
+import CourseOutline from "@/components/courseModules/CourseOutline";
+import CurriculumEditor from "@/components/courseModules/CurriculumEditor";
+import ModuleFormDialog from "@/components/courseModules/ModuleFormDialog";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import UserTable from "@/components/users/UserTable";
@@ -36,9 +36,9 @@ const course = {
   pricing: { amount: 199900, currency: "INR" },
 };
 
-const sections = [
+const modules = [
   {
-    _id: "section-1",
+    _id: "module-1",
     title: "Algebra",
     description: "Start here if you are new to the subject.",
     lessons: [
@@ -60,7 +60,7 @@ const sections = [
     ],
   },
   {
-    _id: "section-2",
+    _id: "module-2",
     title: "Calculus",
     lessons: [
       {
@@ -108,7 +108,7 @@ const initialUsers = [
   },
 ];
 
-const lessons = sections.flatMap((section) => section.lessons);
+const lessons = modules.flatMap((courseModule) => courseModule.lessons);
 
 function CommonPreview() {
   const [search, setSearch] = useState("");
@@ -146,19 +146,21 @@ function CommonPreview() {
 }
 
 function CurriculumPreview() {
-  const [sectionDialog, setSectionDialog] = useState({ open: false });
+  const [moduleDialog, setModuleDialog] = useState({ open: false });
   const [lessonDialog, setLessonDialog] = useState({ open: false });
 
   return (
     <>
       <CurriculumEditor
-        sections={sections}
-        onAddSection={() => setSectionDialog({ open: true })}
-        onEditSection={(section) => setSectionDialog({ open: true, section })}
-        onMoveSection={(section, direction) =>
-          toast(`Move ${section.title} ${direction}`)
+        modules={modules}
+        onAddModule={() => setModuleDialog({ open: true })}
+        onEditModule={(courseModule) =>
+          setModuleDialog({ open: true, courseModule })
         }
-        onDeleteSection={(section) => toast(`Delete ${section.title}`)}
+        onMoveModule={(courseModule, direction) =>
+          toast(`Move ${courseModule.title} ${direction}`)
+        }
+        onDeleteModule={(courseModule) => toast(`Delete ${courseModule.title}`)}
         onAddLesson={() => setLessonDialog({ open: true })}
         onEditLesson={(lesson) => setLessonDialog({ open: true, lesson })}
         onMoveLesson={(lesson, direction) =>
@@ -166,10 +168,10 @@ function CurriculumPreview() {
         }
         onDeleteLesson={(lesson) => toast(`Delete ${lesson.title}`)}
       />
-      <SectionFormDialog
-        {...sectionDialog}
+      <ModuleFormDialog
+        {...moduleDialog}
         onOpenChange={(open) =>
-          setSectionDialog((current) => ({ ...current, open }))
+          setModuleDialog((current) => ({ ...current, open }))
         }
         onSubmit={async (values) => toast(JSON.stringify(values))}
       />
@@ -202,7 +204,7 @@ function StudentPreview() {
       </div>
       <div className="grid items-start gap-4 lg:grid-cols-[20rem_1fr]">
         <CourseOutline
-          sections={sections}
+          modules={modules}
           currentLessonId={lesson._id}
           completedLessonIds={completedIds}
           onSelectLesson={(selected) =>

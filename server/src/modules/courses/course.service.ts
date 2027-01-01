@@ -22,11 +22,24 @@ export const courseInputSchema = z.object({
   category: z.string().optional(),
 });
 
+const getEditableCourse = async (
+  courseId: string,
+  user: { id: string; role: string },
+) => {
+  const course = await Course.findById(courseId);
+  if (!course || course.status === COURSE_STATUS.ARCHIVED)
+    throw new ApiError(404, "Course not found");
+  const isOwner = course.createdBy.toString() === user.id;
+  if (!isOwner && user.role !== "super_admin")
+    throw new ApiError(403, "Forbidden");
+  return course;
+};
+
 const listCourses = async (role: string) => {
   const filter =
     role === "manager" || role === "super_admin"
-      ? { status: { $ne: "archived" } }
-      : { status: "published" };
+      ? { status: { $ne: COURSE_STATUS.ARCHIVED } }
+      : { status: COURSE_STATUS.PUBLISHED };
 
   const courses = await Course.find(filter).sort({
     createdAt: -1,
@@ -70,12 +83,7 @@ const updateCourse = async (
   user: { id: string; role: string },
 ) => {
   const data = courseInputSchema.partial().parse(payload); // check the payload; all fields are optional
-  const course = await Course.findById(courseId); // find it by id
-  if (!course) throw new ApiError(404, "Course not found"); // 404
-
-  const isOwner = course.createdBy.toString() === user.id; // did this user create it?
-  if (!isOwner && user.role !== "super_admin")
-    throw new ApiError(403, "Forbidden"); // not the owner AND not a super admin: 403
+  const course = await getEditableCourse(courseId, user); // find it by id and check permissions
 
   course.set({ ...data, updatedBy: user.id });
   await course.save();
@@ -97,4 +105,10 @@ const archiveCourse = async (courseId: string, user: { id: string }) => {
   });
   return course;
 };
-export { listCourses, createCourse, updateCourse, archiveCourse };
+export {
+  listCourses,
+  createCourse,
+  updateCourse,
+  archiveCourse,
+  getEditableCourse,
+};

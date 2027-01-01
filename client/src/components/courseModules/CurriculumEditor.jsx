@@ -1,7 +1,7 @@
 import { Layers, Plus } from "lucide-react";
 import EmptyState from "@/components/common/EmptyState";
 import LessonTypeIcon from "@/components/lessons/LessonTypeIcon";
-import RowActions from "@/components/sections/RowActions";
+import RowActions from "@/components/courseModules/RowActions";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -12,63 +12,63 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-// Expects sections in display order, each with its own ordered lessons array.
+// Expects modules in display order, each with its own ordered lessons array.
 function CurriculumEditor({
-  sections,
-  onAddSection,
-  onMoveSection,
-  onEditSection,
-  onDeleteSection,
+  modules,
+  onAddModule,
+  onMoveModule,
+  onEditModule,
+  onDeleteModule,
   onAddLesson,
   onMoveLesson,
   onEditLesson,
   onDeleteLesson,
 }) {
-  const addSectionButton = (
-    <Button variant="outline" onClick={onAddSection}>
+  const addModuleButton = (
+    <Button variant="outline" onClick={onAddModule}>
       <Plus />
-      Add section
+      Add module
     </Button>
   );
 
-  if (sections.length === 0) {
+  if (modules.length === 0) {
     return (
       <EmptyState
         icon={Layers}
-        title="No sections yet"
-        description="Add a section, then fill it with lessons."
-        action={addSectionButton}
+        title="No modules yet"
+        description="Add a module, then fill it with lessons."
+        action={addModuleButton}
       />
     );
   }
 
   return (
     <div className="space-y-4">
-      {sections.map((section, sectionIndex) => (
-        <Card key={section._id}>
+      {modules.map((courseModule, moduleIndex) => (
+        <Card key={courseModule._id}>
           <CardHeader>
             <CardTitle>
-              {sectionIndex + 1}. {section.title}
+              {moduleIndex + 1}. {courseModule.title}
             </CardTitle>
-            {section.description && (
-              <CardDescription>{section.description}</CardDescription>
+            {courseModule.description && (
+              <CardDescription>{courseModule.description}</CardDescription>
             )}
             <CardAction>
               <RowActions
-                name={section.title}
-                isFirst={sectionIndex === 0}
-                isLast={sectionIndex === sections.length - 1}
+                name={courseModule.title}
+                isFirst={moduleIndex === 0}
+                isLast={moduleIndex === modules.length - 1}
                 deleteDescription="Its lessons will no longer be available to students."
-                onMove={(direction) => onMoveSection(section, direction)}
-                onEdit={() => onEditSection(section)}
-                onDelete={() => onDeleteSection(section)}
+                onMove={(direction) => onMoveModule(courseModule, direction)}
+                onEdit={() => onEditModule(courseModule)}
+                onDelete={() => onDeleteModule(courseModule)}
               />
             </CardAction>
           </CardHeader>
           <CardContent className="space-y-3">
-            {section.lessons.length > 0 && (
+            {courseModule.lessons.length > 0 && (
               <ul className="divide-y rounded-lg border">
-                {section.lessons.map((lesson, lessonIndex) => (
+                {courseModule.lessons.map((lesson, lessonIndex) => (
                   <li
                     key={lesson._id}
                     className="flex items-center gap-3 py-1.5 pr-1.5 pl-3"
@@ -80,7 +80,7 @@ function CurriculumEditor({
                     <RowActions
                       name={lesson.title}
                       isFirst={lessonIndex === 0}
-                      isLast={lessonIndex === section.lessons.length - 1}
+                      isLast={lessonIndex === courseModule.lessons.length - 1}
                       deleteDescription="This lesson will no longer be available to students."
                       onMove={(direction) => onMoveLesson(lesson, direction)}
                       onEdit={() => onEditLesson(lesson)}
@@ -93,8 +93,8 @@ function CurriculumEditor({
             <Button
               variant="ghost"
               size="sm"
-              aria-label={`Add lesson to ${section.title}`}
-              onClick={() => onAddLesson(section)}
+              aria-label={`Add lesson to ${courseModule.title}`}
+              onClick={() => onAddLesson(courseModule)}
             >
               <Plus />
               Add lesson
@@ -102,7 +102,7 @@ function CurriculumEditor({
           </CardContent>
         </Card>
       ))}
-      {addSectionButton}
+      {addModuleButton}
     </div>
   );
 }

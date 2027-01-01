@@ -9,7 +9,7 @@ import {
 import { cn } from "@/lib/utils";
 
 function CourseOutline({
-  sections,
+  modules,
   currentLessonId,
   completedLessonIds = [],
   onSelectLesson,
@@ -17,15 +17,15 @@ function CourseOutline({
   return (
     <Accordion
       type="multiple"
-      defaultValue={sections.map(({ _id }) => _id)}
+      defaultValue={modules.map(({ _id }) => _id)}
       className="rounded-xl border bg-card px-4"
     >
-      {sections.map((section) => (
-        <AccordionItem key={section._id} value={section._id}>
-          <AccordionTrigger>{section.title}</AccordionTrigger>
+      {modules.map((courseModule) => (
+        <AccordionItem key={courseModule._id} value={courseModule._id}>
+          <AccordionTrigger>{courseModule.title}</AccordionTrigger>
           <AccordionContent>
             <ul className="space-y-1">
-              {section.lessons.map((lesson) => {
+              {courseModule.lessons.map((lesson) => {
                 const isCurrent = lesson._id === currentLessonId;
 
                 return (
